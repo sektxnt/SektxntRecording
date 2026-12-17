@@ -11,7 +11,6 @@
 
 ![Sektxnt Recording](docs/assets/banner.png)
 
-![Sektxnt Recording demo](docs/assets/demo.gif)
 
 </div>
 
