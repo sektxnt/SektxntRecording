@@ -1,8 +1,8 @@
-<div align="center">
+<div align='center'>
 
 # Sektxnt Recording
 
-**Запись игрового вьюпорта Unreal Engine 5.3 в качественный MP4 одной Blueprint-нодой.**
+**Record the Unreal Engine 5.3 game viewport to a high-quality MP4 with one Blueprint node.**
 
 [![Unreal Engine](https://img.shields.io/badge/Unreal%20Engine-5.3-0E1128?style=for-the-badge&logo=unrealengine)](https://www.unrealengine.com/)
 [![Platform](https://img.shields.io/badge/Platform-Win64-0078D6?style=for-the-badge&logo=windows)](https://github.com/sektxnt/SektxntRecording/releases)
@@ -13,125 +13,117 @@
 
 </div>
 
-## Что делает плагин
+## What it does
 
-Sektxnt Recording записывает именно игровой вьюпорт, а не весь рабочий стол и не интерфейс редактора. Плагин берёт готовый кадр перед выводом на экран, обрабатывает его на видеокарте, добавляет звук игры и сохраняет обычный MP4, который сразу открывается в плеерах и редакторах видео.
+Sektxnt Recording captures the game viewport itself. The desktop and editor interface stay outside the frame. The finished frame is processed on the GPU, game audio is added, and the result is a standard MP4 that opens directly in video players and editing software.
 
-| Параметр | Значение |
+| Setting | Value |
 |---|---|
-| Разрешение | **1920×1440 (4:3)** |
-| Частота кадров | **60 FPS, постоянная временная шкала** |
-| Видео | **H.264 High Profile, 60 Мбит/с** |
-| Цвет | BT.709, sRGB transfer, limited range |
-| Звук | AAC, стерео, 44,1 кГц |
-| Платформа | Unreal Engine 5.3, Windows 64-bit |
-| Управление | Blueprint и C++ |
+| Resolution | **1920x1440 (4:3)** |
+| Frame rate | **60 FPS on a constant timeline** |
+| Video | **H.264 High Profile at 60 Mbit/s** |
+| Color | BT.709, sRGB transfer, limited range |
+| Audio | AAC stereo at 44.1 kHz |
+| Platform | Unreal Engine 5.3 on Windows 64-bit |
+| Controls | Blueprint and C++ |
 
-## Почему картинка остаётся чистой
+## Why the image stays clean
 
-- Кадр захватывается из готового back buffer игрового окна, поэтому в запись попадает финальное изображение с интерфейсом игры и постобработкой.
-- Геометрия игрового вьюпорта определяется автоматически. Панели редактора вокруг Play In Editor в видео не попадают.
-- Собственный compute shader преобразует кадр в NV12 прямо на GPU. Центральная область приводится к 4:3 без растягивания изображения.
-- Пул асинхронных GPU readback-буферов не заставляет рендер ждать копирования каждого кадра на CPU.
-- Кодирование идёт в отдельном потоке через Windows Media Foundation с включёнными аппаратными трансформами, когда система их поддерживает.
-- Звук берётся из игрового audio submix и раскладывается по той же временной шкале, что и видео.
-- Плагин не меняет разрешение рендера, scalability, тени, постобработку и другие настройки качества проекта.
+- The frame comes from the finished game-window back buffer, so the recording contains the final image with the game interface and post-processing already applied.
+- Game viewport geometry is detected automatically. Editor panels around Play In Editor stay outside the video.
+- A custom compute shader converts the frame to NV12 directly on the GPU. The center of the image is cropped to 4:3 without stretching it.
+- A pool of asynchronous GPU readback buffers keeps rendering from waiting for every frame to be copied to the CPU.
+- Encoding runs on a separate thread through Windows Media Foundation and uses hardware transforms when the system provides them.
+- Audio comes from the game audio submix and follows the same timeline as the video.
+- Render resolution, scalability, shadows, post-processing, and the rest of the project quality settings stay untouched.
 
-## Быстрая установка готового плагина
+## Install the ready-to-use plugin
 
-1. Открой [последний релиз](https://github.com/sektxnt/SektxntRecording/releases/latest).
-2. Скачай `SektxntRecording-v1.0.0-UE5.3-Win64.zip`.
-3. Закрой Unreal Editor.
-4. Распакуй архив так, чтобы получился путь `YourProject/Plugins/SektxntRecording/SektxntRecording.uplugin`.
-5. Открой проект. Если редактор спросит про новый плагин, разреши его включить.
-6. Проверь `Edit → Plugins → Media → Sektxnt Recording`. Галочка должна стоять.
+1. Open the [latest release](https://github.com/sektxnt/SektxntRecording/releases/latest).
+2. Download <code>SektxntRecording-v1.0.0-UE5.3-Win64.zip</code>.
+3. Close Unreal Editor.
+4. Extract the archive so the final path is <code>YourProject/Plugins/SektxntRecording/SektxntRecording.uplugin</code>.
+5. Open the project and allow the new plugin to be enabled if the editor asks.
+6. Open <code>Edit -> Plugins -> Media -> Sektxnt Recording</code> and make sure the plugin is enabled.
 
-Готовый архив собран для Unreal Engine 5.3 и Win64. Для обычной установки компилировать исходники не нужно.
+The ready-to-use archive is built for Unreal Engine 5.3 and Win64. A normal installation does not require compiling the source code.
 
-## Использование в Blueprint
+## Use it in Blueprint
 
-Самая простая схема состоит из одной кнопки и одной ноды.
+The simplest setup uses one button and one node.
 
-1. Открой Blueprint интерфейса или любой другой Blueprint, который живёт во время игры.
-2. У кнопки добавь событие `On Clicked`.
-3. Поставь ноду **Toggle Recording** из категории **Sektxnt Recording**.
-4. Соедини `On Clicked` с `Toggle Recording`.
-5. Возвращаемое значение используй для цвета кнопки. `True` означает активную запись, поэтому кнопку удобно красить в красный. При `False` возвращай белый цвет.
+1. Open a UI Blueprint or any other Blueprint that stays alive during gameplay.
+2. Add an <code>On Clicked</code> event to the button.
+3. Add the **Toggle Recording** node from the **Sektxnt Recording** category.
+4. Connect <code>On Clicked</code> to **Toggle Recording**.
+5. Use the returned Boolean to color the button. <code>True</code> means recording is active, so red works well for that state. Return the button to white when the value is <code>False</code>.
 
-Первое нажатие запускает запись. Второе останавливает её, дожидается завершения кодирования и сохраняет файл.
+The first click starts recording. The second click stops it, finishes encoding, and saves the file.
 
-### Доступные ноды
+### Blueprint nodes
 
-| Нода | Что возвращает | Назначение |
+| Node | Returns | Purpose |
 |---|---|---|
-| `Toggle Recording` | `Boolean` | Включает или выключает запись |
-| `Start Recording` | `Boolean` | Запускает запись, если она ещё не идёт |
-| `Stop Recording` | `Boolean` | Останавливает запись и завершает файл |
-| `Is Recording` | `Boolean` | Показывает текущее состояние |
-| `Get Last Recording Path` | `String` | Возвращает полный путь последнего сохранённого MP4 |
+| <code>Toggle Recording</code> | <code>Boolean</code> | Starts or stops recording |
+| <code>Start Recording</code> | <code>Boolean</code> | Starts recording when it is not already running |
+| <code>Stop Recording</code> | <code>Boolean</code> | Stops recording and finalizes the file |
+| <code>Is Recording</code> | <code>Boolean</code> | Reports the current recording state |
+| <code>Get Last Recording Path</code> | <code>String</code> | Returns the full path of the most recently saved MP4 |
 
-## Куда сохраняется видео
+## Where recordings are saved
 
-Файлы складываются внутрь проекта:
+Recordings are saved inside the project.
 
-```text
-YourProject/Saved/SektxntRecording/Recording_2026-12-17_12-30-45.mp4
-```
+    YourProject/Saved/SektxntRecording/Recording_2026-12-17_12-30-45.mp4
 
-Папка создаётся автоматически. Если файл с такой же секундой уже существует, плагин добавит числовой суффикс и не перезапишет старую запись.
+The folder is created automatically. If another recording already uses the same second in its filename, the plugin adds a numeric suffix instead of overwriting the older file.
 
-## Использование из C++
+## Use it from C++
 
-Добавь `"SektxntRecording"` в зависимости своего модуля и подключи публичный заголовок.
+Add <code>SektxntRecording</code> to your module dependencies and include the public header.
 
-```cpp
-#include "SektxntRecordingLibrary.h"
+    #include "SektxntRecordingLibrary.h"
 
-void UMyWidget::OnRecordClicked()
-{
-    const bool bIsRecording = USektxntRecordingLibrary::ToggleRecording();
-    SetRecordButtonRed(bIsRecording);
-}
-```
+    void UMyWidget::OnRecordClicked()
+    {
+        const bool bIsRecording = USektxntRecordingLibrary::ToggleRecording();
+        SetRecordButtonRed(bIsRecording);
+    }
 
-## Установка из исходников
+## Build from source
 
-1. Скачай архив исходников из релиза или клонируй репозиторий в `YourProject/Plugins/SektxntRecording`.
-2. Убедись, что в проекте есть C++-модуль. В Blueprint-only проекте его можно создать через `Tools → New C++ Class`.
-3. Пересобери проект под Win64 или открой его и согласись на сборку недостающих модулей.
-4. Включи плагин в `Edit → Plugins` и перезапусти редактор, если он об этом попросит.
+1. Download the source archive from the release page or clone the repository into <code>YourProject/Plugins/SektxntRecording</code>.
+2. Make sure the project has a C++ module. In a Blueprint-only project, create one through <code>Tools -> New C++ Class</code>.
+3. Build the project for Win64 or open it and accept the prompt to build the missing modules.
+4. Enable the plugin under <code>Edit -> Plugins</code> and restart the editor if it asks for a restart.
 
-```powershell
-git clone https://github.com/sektxnt/SektxntRecording.git YourProject/Plugins/SektxntRecording
-```
+    git clone https://github.com/sektxnt/SektxntRecording.git YourProject/Plugins/SektxntRecording
 
-## Как устроен конвейер записи
+## Recording pipeline
 
-```text
-Игровой вьюпорт
-      ↓  готовый кадр перед present
-GPU compute shader  →  crop 4:3 + NV12 1920×1440
-      ↓  асинхронный readback
-Отдельный поток кодирования  ←  звук игрового submix
-      ↓
-Windows Media Foundation  →  H.264 60 Мбит/с + AAC в MP4
-```
+    Game viewport
+          |  finished frame before present
+    GPU compute shader  ->  4:3 crop + 1920x1440 NV12
+          |  asynchronous readback
+    Encoding thread  <-  game audio submix
+          |
+    Windows Media Foundation  ->  H.264 at 60 Mbit/s + AAC in MP4
 
-Плагин не использует сторонний рекордер и не запускает внешнюю программу записи. Весь путь от кадра до MP4 находится в этом репозитории.
+The plugin does not depend on another recorder and does not launch an external capture application. The complete path from frame to MP4 lives in this repository.
 
-## Требования и ограничения
+## Requirements and limits
 
-- Поддерживается Unreal Engine 5.3 на Windows 64-bit.
-- Выходной формат специально зафиксирован на 1920×1440, 60 FPS и 60 Мбит/с. Это не универсальный рекордер с десятками пресетов, а быстрый инструмент под один качественный формат.
-- Если вьюпорт шире 4:3, плагин берёт центральную область. Растягивания и чёрных полей нет.
-- Файл получается большим, потому что 60 Мбит/с дают примерно 450 МБ на минуту видео. Для монтажа это плюс, но место на диске стоит проверить заранее.
-- Плагин сохраняет постоянную шкалу 60 FPS. Он не может придумать настоящие кадры, если сама игра в какой-то момент сильно просела по производительности.
-- Останавливай запись до закрытия игры или редактора, чтобы MP4 успел корректно завершиться.
+- Unreal Engine 5.3 on Windows 64-bit is supported.
+- The output format is intentionally fixed at 1920x1440, 60 FPS, and 60 Mbit/s. This is a focused tool for one high-quality format rather than a recorder with dozens of presets.
+- When the viewport is wider than 4:3, the plugin records the center area. The image is not stretched and no black bars are added.
+- Files are large because 60 Mbit/s produces roughly 450 MB per minute. That is useful for editing, although free disk space is worth checking before a long session.
+- The plugin keeps a constant 60 FPS timeline. It cannot invent real frames when the game itself drops far below that rate.
+- Stop recording before closing the game or editor so the MP4 can be finalized correctly.
 
-## Если что-то не записалось
+## Troubleshooting
 
-Сначала посмотри `Saved/Logs` проекта и найди строки `LogSektxntRecording`. Там плагин пишет путь файла, размер back buffer, область crop, количество захваченных и потерянных кадров, а также среднее время копирования и записи. Эти строки обычно сразу показывают, упёрлась запись в рендер, диск или кодировщик.
+Open the project logs under <code>Saved/Logs</code> and search for <code>LogSektxntRecording</code>. The plugin reports the output path, back-buffer size, crop area, captured and dropped frame counts, and average copy and write times. Those lines usually show whether the limit came from rendering, disk throughput, or the encoder.
 
-## Лицензия
+## License
 
-Код распространяется по лицензии [MIT](LICENSE). Плагин можно использовать в личных и коммерческих проектах, изменять и распространять с сохранением текста лицензии.
+The code is available under the [MIT License](LICENSE). It may be used in personal and commercial projects, modified, and redistributed while keeping the license text.
