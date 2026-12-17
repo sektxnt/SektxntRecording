@@ -1,0 +1,35 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "1.0.0",
+  "FriendlyName": "Sektxnt Recording",
+  "Description": "Record the Unreal Engine game viewport to a 1920x1440, 60 FPS, 60 Mbit/s MP4 with game audio.",
+  "Category": "Media",
+  "CreatedBy": "Sektxnt",
+  "EnabledByDefault": true,
+  "CanContainContent": false,
+  "Modules": [
+    {
+      "Name": "SektxntRecordingShaders",
+      "Type": "Runtime",
+      "LoadingPhase": "PostConfigInit",
+      "PlatformAllowList": [
+        "Win64"
+      ]
+    },
+    {
+      "Name": "SektxntRecording",
+      "Type": "Runtime",
+      "LoadingPhase": "Default",
+      "PlatformAllowList": [
+        "Win64"
+      ]
+    }
+  ],
+  "DocsURL": "https://github.com/sektxnt/SektxntRecording#readme",
+  "CreatedByURL": "https://github.com/sektxnt",
+  "EngineVersion": "5.3.0",
+  "SupportedTargetPlatforms": [
+    "Win64"
+  ]
+}

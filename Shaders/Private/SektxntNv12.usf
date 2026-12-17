@@ -1,0 +1,57 @@
+#include "/Engine/Public/Platform.ush"
+
+Texture2D SourceTexture;
+SamplerState SourceSampler;
+RWStructuredBuffer<uint> OutputNv12;
+float4 CropRect;
+float2 SourceSize;
+
+float3 SampleOutput(int2 Pixel)
+{
+    float2 CropPosition = CropRect.xy + (float2(Pixel) + 0.5) * (CropRect.zw / float2(1920.0, 1440.0));
+    return SourceTexture.SampleLevel(SourceSampler, CropPosition / SourceSize, 0).rgb;
+}
+
+uint YByte(float3 Color)
+{
+    return uint(clamp(round(16.0 + 219.0 * dot(Color, float3(0.2126, 0.7152, 0.0722))), 16.0, 235.0));
+}
+
+uint UByte(float3 Color)
+{
+    return uint(clamp(round(128.0 + 224.0 * dot(Color, float3(-0.114572, -0.385428, 0.5))), 16.0, 240.0));
+}
+
+uint VByte(float3 Color)
+{
+    return uint(clamp(round(128.0 + 224.0 * dot(Color, float3(0.5, -0.454173, -0.045827))), 16.0, 240.0));
+}
+
+uint PackBytes(uint A, uint B, uint C, uint D)
+{
+    return A | (B << 8) | (C << 16) | (D << 24);
+}
+
+[numthreads(16, 16, 1)]
+void Main(uint3 DispatchThreadId : SV_DispatchThreadID)
+{
+    if (DispatchThreadId.x >= 480 || DispatchThreadId.y >= 720)
+    {
+        return;
+    }
+    int X = int(DispatchThreadId.x) * 4;
+    int Y = int(DispatchThreadId.y) * 2;
+    float3 C00 = SampleOutput(int2(X, Y));
+    float3 C01 = SampleOutput(int2(X + 1, Y));
+    float3 C02 = SampleOutput(int2(X + 2, Y));
+    float3 C03 = SampleOutput(int2(X + 3, Y));
+    float3 C10 = SampleOutput(int2(X, Y + 1));
+    float3 C11 = SampleOutput(int2(X + 1, Y + 1));
+    float3 C12 = SampleOutput(int2(X + 2, Y + 1));
+    float3 C13 = SampleOutput(int2(X + 3, Y + 1));
+    OutputNv12[Y * 480 + int(DispatchThreadId.x)] = PackBytes(YByte(C00), YByte(C01), YByte(C02), YByte(C03));
+    OutputNv12[(Y + 1) * 480 + int(DispatchThreadId.x)] = PackBytes(YByte(C10), YByte(C11), YByte(C12), YByte(C13));
+    float3 Left = (C00 + C01 + C10 + C11) * 0.25;
+    float3 Right = (C02 + C03 + C12 + C13) * 0.25;
+    OutputNv12[691200 + int(DispatchThreadId.y) * 480 + int(DispatchThreadId.x)] = PackBytes(UByte(Left), VByte(Left), UByte(Right), VByte(Right));
+}
