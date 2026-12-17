@@ -9,6 +9,8 @@
 [![Release](https://img.shields.io/github/v/release/sektxnt/SektxntRecording?style=for-the-badge&color=ff3750)](https://github.com/sektxnt/SektxntRecording/releases/latest)
 [![License](https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge)](LICENSE)
 
+![Sektxnt Recording](docs/assets/banner.png)
+
 ![Sektxnt Recording demo](docs/assets/demo.gif)
 
 </div>
